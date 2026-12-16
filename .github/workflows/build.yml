@@ -100,20 +100,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Install SDK prerequisites
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential clang flex bison g++ gawk gcc-multilib gettext git libncurses-dev libssl-dev python3 python3-setuptools rsync swig unzip zlib1g-dev file wget zstd
       - name: Build packages
+        uses: openwrt/gh-action-sdk@f5813d30eeef3534b58ac7e79c5d8842b6035434 # main
         env:
-          SDK: ${{ matrix.sdk }}
-          ARCH: ${{ matrix.arch }}
-        run: python3 scripts/build-sdk.py --sdk "$SDK" --arch "$ARCH" --jobs 2
+          CONTAINER: docker.io/openwrt/sdk
+          ARCH: ${{ matrix.arch }}-${{ matrix.sdk }}
+          FEEDNAME: packages_ci
+          PACKAGES: vc100 luci-app-vc100
+          NO_REFRESH_CHECK: true
+          NO_SHFMT_CHECK: true
       - name: Name release assets
         env:
           SDK: ${{ matrix.sdk }}
           ARCH: ${{ matrix.arch }}
-        run: python3 scripts/releases.py collect --input dist --output release-dist --arch "$ARCH" --sdk "$SDK"
+        run: python3 scripts/releases.py collect --input . --output release-dist --arch "$ARCH" --sdk "$SDK"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.arch }}-openwrt-${{ matrix.sdk }}
@@ -164,24 +164,7 @@ jobs:
       - name: Prepare checksums and release notes
         env:
           SDKS: ${{ needs.prepare.outputs.sdks }}
-        run: |
-          cp vc100/upstream.json release-dist/upstream.json
-          python3 - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          output = Path("release-dist")
-          with (output / "SHA256SUMS").open("w") as sums:
-              for path in sorted(output.iterdir()):
-                  if path.is_file() and path.name != "SHA256SUMS":
-                      print(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name, file=sums)
-          lock = json.loads(Path("vc100/upstream.json").read_text())
-          with Path("release-notes.md").open("w") as notes:
-              print("OpenWrt packages for aarch64 and x86-64.", file=notes)
-              print("", file=notes)
-              print("- OpenWrt: " + ", ".join(json.loads(os.environ["SDKS"])), file=notes)
-              print("- Image: `" + lock["image"] + "@" + lock["digest"] + "`", file=notes)
-              print("- Core package version: `" + lock["version"] + "`", file=notes)
-          PY
+        run: python3 scripts/releases.py prepare --sdks "$SDKS"
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v3
         with:

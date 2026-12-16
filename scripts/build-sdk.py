@@ -91,11 +91,17 @@ def main():
         link.symlink_to(ROOT / package, target_is_directory=True)
     # Retain official revisions, but skip unrelated feeds and full Git history.
     feeds = []
+    feed_names = []
     for line in (sdk / "feeds.conf.default").read_text().splitlines():
         fields = line.split()
-        if len(fields) >= 3 and fields[1] in ("base", "luci"):
+        if not fields or fields[0] not in ("src-git", "src-git-full"):
+            continue
+        # SDK base feeds have options before the name: --root=package base URL.
+        name_index = next((i for i in range(1, len(fields)) if not fields[i].startswith("--")), len(fields))
+        if len(fields) > name_index + 1 and fields[name_index] in ("base", "luci"):
             feeds.append("src-git " + " ".join(fields[1:]))
-    if len(feeds) != 2:
+            feed_names.append(fields[name_index])
+    if sorted(feed_names) != ["base", "luci"]:
         raise ValueError("Expected base and LuCI SDK feeds")
     (sdk / "feeds.conf").write_text("\n".join(feeds) + "\n")
     run(["./scripts/feeds", "update", "-a"], sdk)
