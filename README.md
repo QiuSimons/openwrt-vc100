@@ -21,7 +21,7 @@ python3 scripts/build-sdk.py --arch x86_64
 python3 scripts/build-sdk.py --arch aarch64_generic
 ```
 
-需要 Linux x86-64 主机及 OpenWrt SDK 构建依赖，具体依赖见工作流。默认选择最新稳定的 25.x，也可用 `--major 24` 选择 24.x，或用 `--sdk 25.12.6` 指定版本。SDK 下载后校验 SHA256，产物位于 `dist/<架构>-openwrt-<版本>/`。24.x 生成 IPK，25.x 生成 APK。
+需要 Linux x86-64 主机及 OpenWrt SDK 构建依赖（编译工具链、Git、Python 3、rsync、unzip、zstd 等）。默认选择最新稳定的 25.x，也可用 `--major 24` 选择 24.x，或用 `--sdk 25.12.6` 指定版本。SDK 下载后校验 SHA256，产物位于 `dist/<架构>-openwrt-<版本>/`。24.x 生成 IPK，25.x 生成 APK。
 
 手动集成时，将 `vc100/`、`luci-app-vc100/` 放入 OpenWrt 的 `package/`，安装 LuCI feed 后选择并编译：
 
@@ -63,6 +63,8 @@ python3 scripts/update-image.py          # 验证两个架构后更新版本记�
 版本记录位于 `vc100/upstream.json`、`vc100/version.mk`。检查依据为 `latest` 的镜像索引 digest，提取使用固定平台 manifest，校验镜像层、程序 SHA256、CPU 架构及静态 Go 构建信息。版本号使用检测时间（UTC）。
 
 本目录应作为 GitHub 仓库根目录，保留 `.github/`。推送至默认分支后构建并发布 GitHub Release；Actions 手动运行时可通过 `openwrt_majors` 选择版本，默认 `25`，也支持 `24 25`。
+
+CI 与 FlowCone、luci-app-honk 一样使用官方 `openwrt/gh-action-sdk` 和 `docker.io/openwrt/sdk:<架构>-<版本>` 容器，由官方 action 初始化 feeds、安装依赖并编译，不使用本地下载 SDK 脚本。发布前校验当前版本的核心包、LuCI 包和中文包均已生成。
 
 Release 按封装包版本命名，例如 `VC100 0.1.0-r6`，标签为 `vc100_0.1.0-r6`。安装包名附带架构和实际 OpenWrt 版本；LuCI 和中文包与架构无关，每个 OpenWrt 版本只发布一份。Release 同时提供 `SHA256SUMS` 和 `upstream.json`。核心包版本保留镜像记录时间，用于升级比较。
 
