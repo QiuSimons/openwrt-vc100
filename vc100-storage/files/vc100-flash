@@ -162,7 +162,7 @@ check() {
     if [ "$baseline" = "$hash" ]; then pending=''; status synced; else status pending; fi
 }
 
-# shellcheck disable=SC2317
+# shellcheck disable=SC2317,SC2329
 shutdown() {
     stopping=1
     [ -z "$timer" ] || kill -TERM "$timer" 2>/dev/null || :
