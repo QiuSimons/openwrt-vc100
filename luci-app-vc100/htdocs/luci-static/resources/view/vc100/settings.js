@@ -47,10 +47,10 @@ return view.extend({
 		o.datatype = 'port';
 		o.rmempty = false;
 		o.placeholder = '5246';
-		var current = uci.get('vc100', 'config', 'storage') || 'direct';
+		var current = uci.get('vc100', 'config', 'storage') || 'flash';
 		var mode = s.taboption('storage', form.Flag, 'storage', _('Enable flash protection'));
-		mode.enabled = 'flash';
-		mode.disabled = mode.default = 'direct';
+		mode.enabled = mode.default = 'flash';
+		mode.disabled = 'direct';
 		mode.rmempty = false;
 		if (!initial.flash_available && current !== 'flash') mode.readonly = true;
 		mode.description = initial.flash_available

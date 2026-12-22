@@ -52,7 +52,7 @@ start_service() {
 	config_get listen_port config listen_port 5246
 	config_get advertise config advertise
 	config_get data_dir config data_dir /etc/vc100/data
-	config_get storage config storage direct
+	config_get storage config storage flash
 	config_get admin_token config admin_token
 	config_get log_level config log_level info
 	config_get_bool metrics config metrics 0

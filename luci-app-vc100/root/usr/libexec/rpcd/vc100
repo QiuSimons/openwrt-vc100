@@ -9,7 +9,7 @@ case "$1" in
 		;;
 	call)
 		config_load vc100
-		config_get storage config storage direct
+		config_get storage config storage flash
 		ram=/tmp/vc100
 		mounted=0
 		if [ "$storage" = flash ] && [ -d "$ram/data" ] && [ ! -L "$ram/data" ]; then
